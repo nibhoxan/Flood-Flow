@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { Camera, MapPin, Send, CheckCircle2, ShieldCheck, Phone } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Camera, MapPin, Send, CheckCircle2, ShieldCheck, Phone, Loader2, AlertCircle, LocateFixed } from 'lucide-react'
+import { getCurrentPosition, reverseGeocode, formatCoords } from '../lib/geolocation'
 
 const DEPTHS = ['Gutter-level', 'Ankle-deep', 'Knee-deep', 'Waist-deep', 'Chest-deep or higher']
 
@@ -7,10 +8,40 @@ export default function SubmitReport() {
   const [sent, setSent] = useState(false)
   const [depth, setDepth] = useState('Ankle-deep')
   const [file, setFile] = useState(null)
+  const [location, setLocation] = useState('')
+  const [coords, setCoords] = useState(null)
+  const [geo, setGeo] = useState({ state: 'idle', message: '' }) // idle | locating | done | error
+  const abortRef = useRef(null)
+
+  useEffect(() => () => abortRef.current?.abort(), [])
+
+  const useMyLocation = async () => {
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    setGeo({ state: 'locating', message: 'Finding your location…' })
+    try {
+      const c = await getCurrentPosition()
+      const point = { lat: c.latitude, lng: c.longitude, accuracy: Math.round(c.accuracy) }
+      setCoords(point)
+      setLocation(formatCoords(c))
+      setGeo({ state: 'locating', message: 'Got your coordinates. Looking up the street name…' })
+      const name = await reverseGeocode(c, controller.signal)
+      if (controller.signal.aborted) return
+      if (name) setLocation(name)
+      setGeo({
+        state: 'done',
+        message: `${name ? 'Location found' : "Coordinates found (street name unavailable)"} · accurate to about ${point.accuracy} m. You can edit it if needed.`,
+      })
+    } catch (err) {
+      if (controller.signal.aborted) return
+      setGeo({ state: 'error', message: err.message })
+    }
+  }
 
   const onSubmit = (e) => {
     e.preventDefault()
-    // TODO: POST to the Flood Flow reports API. Demo only.
+    // TODO: POST to the Flood Flow reports API, including `location` and `coords`. Demo only.
     setSent(true)
   }
 
@@ -46,9 +77,41 @@ export default function SubmitReport() {
                   <label htmlFor="loc" className="text-sm font-medium text-navy-900">Location</label>
                   <div className="relative mt-1.5">
                     <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input id="loc" required placeholder="Street, landmark, or barangay" className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-28 text-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15" />
-                    <button type="button" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-navy-900 hover:bg-teal-50">Use my location</button>
+                    <input
+                      id="loc"
+                      name="location"
+                      required
+                      value={location}
+                      onChange={(e) => { setLocation(e.target.value); setCoords(null); if (geo.state !== 'locating') setGeo({ state: 'idle', message: '' }) }}
+                      placeholder="Street, landmark, or barangay"
+                      aria-describedby="loc-status"
+                      className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-36 text-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15"
+                    />
+                    <button
+                      type="button"
+                      onClick={useMyLocation}
+                      disabled={geo.state === 'locating'}
+                      className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-navy-900 transition hover:bg-teal-50 disabled:cursor-wait disabled:opacity-70"
+                    >
+                      {geo.state === 'locating' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
+                      {geo.state === 'locating' ? 'Locating…' : 'Use my location'}
+                    </button>
                   </div>
+                  {coords && (
+                    <>
+                      <input type="hidden" name="lat" value={coords.lat} />
+                      <input type="hidden" name="lng" value={coords.lng} />
+                    </>
+                  )}
+                  <p
+                    id="loc-status"
+                    role="status"
+                    aria-live="polite"
+                    className={`mt-1.5 flex items-start gap-1.5 text-xs ${geo.state === 'error' ? 'text-red-600' : geo.state === 'done' ? 'text-teal-700' : 'text-slate-500'} ${geo.message ? '' : 'sr-only'}`}
+                  >
+                    {geo.state === 'error' && <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />}
+                    {geo.message}
+                  </p>
                 </div>
 
                 <fieldset>
