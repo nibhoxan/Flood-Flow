@@ -5,7 +5,7 @@ const CONTENT = {
     body: [
       'Flood Flow collects the details you enter when you register (name and email) and the reports you submit (location, description, severity and photo).',
       'Report details are shared with CDRRMO Lipa City for verification. Approved reports are shown publicly without your name or contact details.',
-      'In this demo version, all data is stored only in your own browser.',
+      'Data is stored securely in the Flood Flow database (Supabase). Photos you upload are public once a report is approved or shared with CDRRMO reviewers.',
     ],
   },
   terms: {

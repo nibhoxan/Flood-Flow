@@ -15,15 +15,17 @@ export default function AdminClosures() {
   const [msg, setMsg] = useState(null)
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
-  const onSubmit = (e) => {
+  const [busy, setBusy] = useState(false)
+  const onSubmit = async (e) => {
     e.preventDefault()
     if (!form.road.trim() || !form.place.trim()) return setMsg({ ok: false, text: 'Enter the road and the area.' })
     if (!pin) return setMsg({ ok: false, text: 'Click the map to mark where the closure is.' })
+    setBusy(true)
     try {
-      addClosure({ ...form, road: form.road.trim(), place: form.place.trim(), note: form.note.trim(), x: pin.x, y: pin.y })
+      await addClosure({ ...form, road: form.road.trim(), place: form.place.trim(), note: form.note.trim(), x: pin.x, y: pin.y })
       setForm(empty); setPin(null)
       setMsg({ ok: true, text: 'Road closure added to the public map.' })
-    } catch (err) { setMsg({ ok: false, text: err.message }) }
+    } catch (err) { setMsg({ ok: false, text: err.message }) } finally { setBusy(false) }
   }
 
   return (
@@ -47,7 +49,7 @@ export default function AdminClosures() {
           <div className="mt-1.5"><MapPicker dark value={pin} onChange={setPin} closures={closures} /></div>
         </div>
         {msg && <p className={`flex items-start gap-2 rounded-xl p-3 text-sm ${msg.ok ? 'bg-emerald-400/10 text-emerald-300' : 'bg-red-500/10 text-red-300'}`}>{msg.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />}{msg.text}</p>}
-        <button type="submit" className="admin-btn w-full bg-teal-400 py-3 text-sm text-navy-950 hover:bg-teal-300"><Construction className="h-4 w-4" /> Add closure</button>
+        <button type="submit" disabled={busy} className="admin-btn w-full bg-teal-400 py-3 text-sm text-navy-950 hover:bg-teal-300"><Construction className="h-4 w-4" /> Add closure</button>
       </form>
 
       <section className="admin-panel overflow-hidden xl:col-span-3">

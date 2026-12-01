@@ -1,5 +1,7 @@
 import { HashRouter, Routes, Route } from 'react-router-dom'
 import { StoreProvider } from './context/StoreContext'
+import { isConfigured } from './lib/supabase'
+import SetupNeeded from './components/SetupNeeded'
 import PublicLayout from './layouts/PublicLayout'
 import AdminLayout from './layouts/AdminLayout'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -20,6 +22,7 @@ import AdminSettings from './pages/admin/AdminSettings'
 import AdminNotifications from './pages/admin/AdminNotifications'
 
 export default function App() {
+  if (!isConfigured) return <SetupNeeded />
   return (
     <StoreProvider>
       <HashRouter>

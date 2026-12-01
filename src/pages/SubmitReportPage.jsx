@@ -24,6 +24,7 @@ export default function SubmitReportPage() {
   const [geo, setGeo] = useState({ state: 'idle', message: '' })
   const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(null)
+  const [sending, setSending] = useState(false)
   const abortRef = useRef(null)
   const live = submitted ? reports.find((r) => r.id === submitted.id) ?? submitted : null
 
@@ -60,13 +61,15 @@ export default function SubmitReportPage() {
     }
   }
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
+    if (sending) return
     setError('')
     if (!location.trim() && !pin) return setError('Add a location: type it, use your location, or drop a pin on the map.')
     if (description.trim().length < 10) return setError('Please describe what you see in at least a few words.')
+    setSending(true)
     try {
-      const report = submitReport({
+      const report = await submitReport({
         location: location.trim() || 'Pinned location on map',
         coords, pin, description: description.trim(), severity, photo,
       })
@@ -74,6 +77,8 @@ export default function SubmitReportPage() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
       setError(err.message)
+    } finally {
+      setSending(false)
     }
   }
 
@@ -195,8 +200,8 @@ export default function SubmitReportPage() {
 
                 {error && <p className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {error}</p>}
 
-                <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-navy-900 px-5 py-3.5 text-sm font-semibold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-navy-800">
-                  <Send className="h-4 w-4 text-teal-400" /> Submit Flood Report
+                <button type="submit" disabled={sending} className="inline-flex items-center justify-center gap-2 rounded-xl bg-navy-900 px-5 py-3.5 text-sm font-semibold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-navy-800 disabled:cursor-wait disabled:opacity-70">
+                  {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4 text-teal-400" />} {sending ? 'Submitting…' : 'Submit Flood Report'}
                 </button>
               </form>
             )}
