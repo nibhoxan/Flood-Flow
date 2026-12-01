@@ -76,5 +76,5 @@ The site uses hash URLs (`/#/map`, `/#/admin`) so it works on any static host wi
 - CDRRMO hotline, office address and email in `Footer.jsx` (marked "Placeholder"). 911 is the real national emergency number.
 - The map in `LipaMap.jsx` is an illustrative drawing, not to scale; zone levels are sample data.
 - Sample report photos are drawn scenes (`FloodScene.jsx`); real uploads show the actual photo.
-- Team section in `About.jsx`, and the Privacy Policy / Terms text in `pages/PolicyPage.jsx`.
+- The Privacy Policy / Terms text in `pages/PolicyPage.jsx`.
 - Street names for "Use my location" come from OpenStreetMap Nominatim; use a geocoder with a usage agreement for production.
