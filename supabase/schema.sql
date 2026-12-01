@@ -193,6 +193,18 @@ alter table public.alerts        enable row level security;
 alter table public.closures      enable row level security;
 alter table public.notifications enable row level security;
 
+-- ---------- Table access for the website ----------
+-- Newer Supabase projects don't open new tables to the website automatically.
+-- These grants let the site reach the tables; the security rules below still
+-- decide which rows each person can see or change.
+grant usage on schema public to anon, authenticated;
+grant select on public.reports, public.alerts, public.closures to anon, authenticated;
+grant insert, update, delete on public.reports, public.alerts, public.closures to authenticated;
+grant select on public.profiles, public.notifications to authenticated;
+grant update (name, role) on public.profiles to authenticated;
+grant update (read_at) on public.notifications to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 drop policy if exists "profiles: read own or admin" on public.profiles;
 create policy "profiles: read own or admin" on public.profiles
   for select using (id = auth.uid() or public.is_admin());
