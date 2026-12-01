@@ -1,5 +1,5 @@
-import { useId } from 'react'
-import { ZONES, ROADS, CLOSURES, ALERTS, LEVELS } from '../data/floodData'
+import { useId, useRef } from 'react'
+import { ZONES, ROADS, LEVELS, ALERT_LEVELS } from '../data/floodData'
 
 // Stylized, illustrative map of Lipa City. Not to scale and not a real map tile.
 const BOUNDARY =
@@ -15,14 +15,31 @@ export default function LipaMap({
   onZoneHover,
   activeItem,
   onSelect,
+  alerts = [],
+  closures = [],
+  reports = [],
+  pin = null,
+  onMapClick,
   className = '',
 }) {
+  const svgRef = useRef(null)
   const uid = useId().replace(/:/g, '')
+
+  // Converts a click to map coordinates (works through CSS zoom/scale).
+  const handleClick = (e) => {
+    if (!onMapClick || !svgRef.current) return
+    const pt = svgRef.current.createSVGPoint()
+    pt.x = e.clientX
+    pt.y = e.clientY
+    const p = pt.matrixTransform(svgRef.current.getScreenCTM().inverse())
+    onMapClick({ x: Math.round(Math.max(0, Math.min(600, p.x))), y: Math.round(Math.max(0, Math.min(480, p.y))) })
+  }
+  const stop = (fn) => (e) => { e.stopPropagation(); fn?.() }
   const clip = `clip-${uid}`
   const grid = `grid-${uid}`
 
   return (
-    <svg viewBox="0 0 600 480" className={className} role="img" aria-label="Illustrative flood susceptibility map of Lipa City">
+    <svg ref={svgRef} onClick={handleClick} viewBox="0 0 600 480" className={`${className} ${onMapClick ? 'cursor-crosshair' : ''}`} role="img" aria-label="Illustrative flood susceptibility map of Lipa City">
       <defs>
         <clipPath id={clip}><path d={BOUNDARY} /></clipPath>
         <pattern id={grid} width="24" height="24" patternUnits="userSpaceOnUse">
@@ -52,7 +69,7 @@ export default function LipaMap({
               className={interactive ? 'cursor-pointer transition-[fill-opacity] duration-200' : ''}
               onMouseEnter={() => onZoneHover?.(z.id)}
               onMouseLeave={() => onZoneHover?.(null)}
-              onClick={() => onSelect?.({ type: 'zone', id: z.id })}
+              onClick={onSelect ? stop(() => onSelect({ type: 'zone', id: z.id })) : undefined}
             />
           )
         })}
@@ -64,7 +81,7 @@ export default function LipaMap({
           </g>
         ))}
         {showClosures &&
-          CLOSURES.map((c) => (
+          closures.filter((c) => c.seg).map((c) => (
             <path key={c.id} d={c.seg} fill="none" stroke="#DC2626" strokeWidth="5" strokeDasharray="7 5" strokeLinecap="round" />
           ))}
       </g>
@@ -84,13 +101,25 @@ export default function LipaMap({
         </g>
       )}
 
+      {reports.map((r) => (
+        <g
+          key={r.id}
+          transform={`translate(${r.pin.x} ${r.pin.y})`}
+          className={interactive ? 'cursor-pointer' : ''}
+          onClick={onSelect ? stop(() => onSelect({ type: 'report', id: r.id })) : undefined}
+        >
+          <circle r={activeItem === r.id ? 9 : 7} fill="#00C2CB" stroke="#0A1F44" strokeWidth="2" />
+          <circle r="2.2" fill="#0A1F44" />
+        </g>
+      ))}
+
       {showClosures &&
-        CLOSURES.map((c) => (
+        closures.map((c) => (
           <g
             key={c.id}
             transform={`translate(${c.x} ${c.y})`}
             className={interactive ? 'cursor-pointer' : ''}
-            onClick={() => onSelect?.({ type: 'closure', id: c.id })}
+            onClick={onSelect ? stop(() => onSelect({ type: 'closure', id: c.id })) : undefined}
           >
             <circle r={activeItem === c.id ? 13 : 11} fill="#DC2626" stroke="#fff" strokeWidth="2.5" />
             <path d="M-4,-4 L4,4 M4,-4 L-4,4" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
@@ -98,19 +127,27 @@ export default function LipaMap({
         ))}
 
       {showAlerts &&
-        ALERTS.map((a) => (
+        alerts.map((a) => (
           <g
             key={a.id}
             transform={`translate(${a.x} ${a.y})`}
             className={interactive ? 'cursor-pointer' : ''}
-            onClick={() => onSelect?.({ type: 'alert', id: a.id })}
+            onClick={onSelect ? stop(() => onSelect({ type: 'alert', id: a.id })) : undefined}
           >
-            <circle r="10" fill={a.level === 'high' ? '#EF4444' : '#F59E0B'} opacity="0.35" className="animate-ping2" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
-            <path d="M0,-14 L12,8 L-12,8 Z" fill={a.level === 'high' ? '#B91C1C' : '#B45309'} stroke="#fff" strokeWidth="2.5" strokeLinejoin="round" />
+            <circle r="10" fill={ALERT_LEVELS[a.level]?.color ?? '#B91C1C'} opacity="0.3" className="animate-ping2" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+            <path d="M0,-14 L12,8 L-12,8 Z" fill={ALERT_LEVELS[a.level]?.color ?? '#B91C1C'} stroke="#fff" strokeWidth="2.5" strokeLinejoin="round" />
             <rect x="-1.3" y="-6" width="2.6" height="7" rx="1" fill="#fff" />
             <circle cy="4" r="1.5" fill="#fff" />
           </g>
         ))}
+
+      {pin && (
+        <g transform={`translate(${pin.x} ${pin.y})`} pointerEvents="none">
+          <ellipse cy="1" rx="7" ry="2.5" fill="#0A1F44" opacity="0.25" />
+          <path d="M0,0 C-3,-8 -11,-13 -11,-21 a11,11 0 0 1 22,0 C11,-13 3,-8 0,0Z" fill="#0A1F44" stroke="#fff" strokeWidth="2" />
+          <circle cy="-21" r="4.5" fill="#00C2CB" />
+        </g>
+      )}
 
       {/* compass */}
       <g transform="translate(40 440)" fontFamily="Inter">

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export function LogoMark({ className = 'h-9 w-9' }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
@@ -10,16 +12,16 @@ export function LogoMark({ className = 'h-9 w-9' }) {
   )
 }
 
-export default function Logo({ dark = false }) {
+export default function Logo({ dark = false, to = '/', sub = 'Lipa City' }) {
   return (
-    <a href="#home" className="flex items-center gap-2.5" aria-label="Flood Flow home">
+    <Link to={to} className="flex items-center gap-2.5" aria-label="Flood Flow home">
       <LogoMark />
       <span className="leading-tight">
         <span className={`block font-display text-lg font-bold tracking-tight ${dark ? 'text-white' : 'text-navy-900'}`}>
           Flood<span className="text-teal-500">Flow</span>
         </span>
-        <span className={`block text-[10px] font-medium uppercase tracking-[0.18em] ${dark ? 'text-slate-400' : 'text-slate-500'}`}>Lipa City</span>
+        <span className={`block text-[10px] font-medium uppercase tracking-[0.18em] ${dark ? 'text-slate-400' : 'text-slate-500'}`}>{sub}</span>
       </span>
-    </a>
+    </Link>
   )
 }

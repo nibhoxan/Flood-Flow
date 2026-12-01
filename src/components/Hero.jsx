@@ -1,5 +1,7 @@
 import { Map, Send, ShieldCheck, Clock, MapPinned, AlertTriangle, Construction } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import LipaMap from './LipaMap'
+import { useStore } from '../context/StoreContext'
 import Waves from './Waves'
 import { LEVELS } from '../data/floodData'
 
@@ -10,8 +12,10 @@ const STATS = [
 ]
 
 export default function Hero() {
+  const { alerts, closures, reports } = useStore()
+  const approved = reports.filter((r) => r.status === 'approved' && r.pin)
   return (
-    <section id="home" className="relative isolate overflow-hidden bg-navy-900 pb-28 pt-14 text-white sm:pb-36 sm:pt-20">
+    <section className="relative isolate overflow-hidden bg-navy-900 pb-28 pt-14 text-white sm:pb-36 sm:pt-20">
       {/* background glow + grid */}
       <div className="absolute inset-0 -z-10" aria-hidden="true">
         <div className="absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-teal-500/20 blur-3xl" />
@@ -35,8 +39,8 @@ export default function Hero() {
             Real-time flood monitoring, road closures, and community reporting — A CDRRMO Supported Solution.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href="#map" className="btn-primary"><Map className="h-4 w-4" /> View Live Flood Map</a>
-            <a href="#submit" className="btn-ghost"><Send className="h-4 w-4" /> Submit a Report</a>
+            <Link to="/map" className="btn-primary"><Map className="h-4 w-4" /> View Live Flood Map</Link>
+            <Link to="/submit" className="btn-ghost"><Send className="h-4 w-4" /> Submit a Report</Link>
           </div>
 
           <dl className="mt-12 grid max-w-lg grid-cols-3 gap-3">
@@ -61,7 +65,7 @@ export default function Hero() {
               <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-slate-300">Updated 2 min ago</span>
             </div>
             <div className="overflow-hidden rounded-2xl bg-white">
-              <LipaMap className="block h-auto w-full" showLabels />
+              <Link to="/map" aria-label="Open the live flood map"><LipaMap className="block h-auto w-full" showLabels alerts={alerts} closures={closures} reports={approved} /></Link>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-2 pb-1 pt-3 text-xs text-slate-300">
               {Object.entries(LEVELS).map(([k, v]) => (
@@ -77,7 +81,7 @@ export default function Hero() {
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-red-50 text-red-600"><AlertTriangle className="h-5 w-5" /></span>
               <div>
                 <p className="text-xs text-slate-500">Official alerts</p>
-                <p className="text-sm font-bold">3 active</p>
+                <p className="text-sm font-bold">{alerts.length} active</p>
               </div>
             </div>
           </div>
@@ -86,7 +90,7 @@ export default function Hero() {
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-600"><Construction className="h-5 w-5" /></span>
               <div>
                 <p className="text-xs text-slate-500">Road closures</p>
-                <p className="text-sm font-bold">3 reported</p>
+                <p className="text-sm font-bold">{closures.length} reported</p>
               </div>
             </div>
           </div>

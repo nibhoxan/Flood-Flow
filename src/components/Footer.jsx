@@ -1,8 +1,9 @@
 import { Phone, Mail, MapPin, Siren } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import Logo from './Logo'
 
 const NAV = [
-  ['#map', 'Live Map'], ['#reports', 'Reports'], ['#alerts', 'Alerts'], ['#submit', 'Submit Report'], ['#about', 'About'],
+  ['/map', 'Live Map'], ['/map', 'Official Alerts'], ['/reports', 'Community Reports'], ['/submit', 'Submit Report'], ['/', 'About'],
 ]
 
 export default function Footer() {
@@ -40,7 +41,7 @@ export default function Footer() {
           <h3 className="text-sm font-semibold text-white">Explore</h3>
           <ul className="mt-4 space-y-2.5 text-sm">
             {NAV.map(([href, label]) => (
-              <li key={href}><a href={href} className="transition hover:text-teal-300">{label}</a></li>
+              <li key={label}><Link to={href} className="transition hover:text-teal-300">{label}</Link></li>
             ))}
           </ul>
         </div>
@@ -59,8 +60,8 @@ export default function Footer() {
         <div className="container-x flex flex-col items-center justify-between gap-3 py-6 text-xs sm:flex-row">
           <p>© {new Date().getFullYear()} Flood Flow · Lipa City</p>
           <div className="flex gap-5">
-            <a href="#privacy" className="hover:text-teal-300">Privacy Policy</a>
-            <a href="#terms" className="hover:text-teal-300">Terms of Use</a>
+            <Link to="/privacy" className="hover:text-teal-300">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-teal-300">Terms of Use</Link>
           </div>
         </div>
       </div>

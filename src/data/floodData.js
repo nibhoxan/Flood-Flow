@@ -1,14 +1,33 @@
-// ---------------------------------------------------------------------------
-// SAMPLE DATA ONLY. Zone levels, alerts, closures and reports below are
-// illustrative placeholders for the design. Replace with live data from the
-// Flood Flow API / CDRRMO feeds before launch.
-// ---------------------------------------------------------------------------
+// Static map geometry and label metadata. Live records (reports, alerts, closures)
+// come from the store; their starting values are in seed.js.
 
 export const LEVELS = {
   low: { label: 'Low Susceptibility', short: 'Low', color: '#3B82F6', text: 'text-blue-700', bg: 'bg-blue-50', ring: 'ring-blue-200' },
   medium: { label: 'Medium Susceptibility', short: 'Medium', color: '#FACC15', text: 'text-amber-700', bg: 'bg-amber-50', ring: 'ring-amber-200' },
   high: { label: 'High Susceptibility', short: 'High', color: '#EF4444', text: 'text-red-700', bg: 'bg-red-50', ring: 'ring-red-200' },
 }
+
+export const SEVERITY = {
+  low: { label: 'Low', hint: 'Ankle-deep or less. Road still passable.', dot: '#3B82F6', cls: 'bg-blue-50 text-blue-700 ring-blue-200', dark: 'bg-blue-500/15 text-blue-300 ring-blue-400/30' },
+  medium: { label: 'Medium', hint: 'Knee-deep. Light vehicles should avoid.', dot: '#EAB308', cls: 'bg-amber-50 text-amber-700 ring-amber-200', dark: 'bg-amber-500/15 text-amber-300 ring-amber-400/30' },
+  high: { label: 'High', hint: 'Waist-deep or rising fast. Not passable.', dot: '#EF4444', cls: 'bg-red-50 text-red-700 ring-red-200', dark: 'bg-red-500/15 text-red-300 ring-red-400/30' },
+}
+
+// Status colors follow the brief: yellow Under Review, green Approved, red Rejected.
+export const STATUS = {
+  pending: { label: 'Pending', cls: 'bg-slate-100 text-slate-700 ring-slate-300', dark: 'bg-slate-500/20 text-slate-200 ring-slate-400/30', dot: '#64748B' },
+  review: { label: 'Under Review', cls: 'bg-yellow-50 text-yellow-800 ring-yellow-300', dark: 'bg-yellow-400/15 text-yellow-300 ring-yellow-400/30', dot: '#EAB308' },
+  approved: { label: 'Approved', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200', dark: 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/30', dot: '#10B981' },
+  rejected: { label: 'Rejected', cls: 'bg-red-50 text-red-700 ring-red-200', dark: 'bg-red-500/15 text-red-300 ring-red-400/30', dot: '#EF4444' },
+}
+
+export const ALERT_LEVELS = {
+  high: { label: 'Flood Warning', color: '#B91C1C' },
+  medium: { label: 'Flood Watch', color: '#B45309' },
+  low: { label: 'Advisory', color: '#1D4ED8' },
+}
+
+export const CLOSURE_STATUSES = ['Closed', 'One lane', 'Passable with caution']
 
 // Stylized zones in a 600 x 480 map space (not geographically accurate).
 export const ZONES = [
@@ -31,23 +50,4 @@ export const ROADS = [
   { id: 'r4', d: 'M330,380 C390,360 450,350 515,360', major: false },
 ]
 
-export const CLOSURES = [
-  { id: 'c1', x: 296, y: 206, road: 'J.P. Laurel Hwy', place: 'Poblacion', status: 'Closed', note: 'Knee-deep flooding, not passable to light vehicles', seg: 'M297,175 C292,200 292,225 298,250' },
-  { id: 'c2', x: 425, y: 236, road: 'Ayala Hwy', place: 'Tambo area', status: 'One lane', note: 'Debris on outer lane, slow traffic', seg: 'M395,244 C415,239 435,234 455,231' },
-  { id: 'c3', x: 186, y: 262, road: 'STAR Tollway service road', place: 'Sabang area', status: 'Closed', note: 'Ponding under overpass', seg: 'M168,235 C178,252 188,270 196,290' },
-]
-
-export const ALERTS = [
-  { id: 'a1', x: 362, y: 226, level: 'high', title: 'Flood Warning', place: 'Poblacion', detail: 'Water level about 0.5 m on low-lying streets. Avoid non-essential travel.', time: '10:42 AM' },
-  { id: 'a2', x: 418, y: 425, level: 'high', title: 'Pre-emptive Evacuation Advisory', place: 'Bolbok area', detail: 'Residents near the creek are advised to move to the designated evacuation center.', time: '9:58 AM' },
-  { id: 'a3', x: 62, y: 272, level: 'medium', title: 'Flood Watch', place: 'Sabang area', detail: 'Moderate rain expected in the next 3 hours. Monitor updates.', time: '9:15 AM' },
-]
-
-export const REPORTS = [
-  { id: 1, place: 'J.P. Laurel Hwy, Poblacion', time: '12 min ago', depth: 'Knee-deep', status: 'verified', scene: 0 },
-  { id: 2, place: 'Sabang Rd near overpass', time: '25 min ago', depth: 'Ankle-deep', status: 'review', scene: 1 },
-  { id: 3, place: 'Bolbok Creek crossing', time: '41 min ago', depth: 'Waist-deep', status: 'verified', scene: 2 },
-  { id: 4, place: 'Ayala Hwy, Tambo', time: '1 hr ago', depth: 'Ankle-deep', status: 'verified', scene: 3 },
-  { id: 5, place: 'Marawoy Interior Rd', time: '1 hr ago', depth: 'Gutter-level', status: 'review', scene: 4 },
-  { id: 6, place: 'Lodlod Barangay Rd', time: '2 hr ago', depth: 'Knee-deep', status: 'review', scene: 5 },
-]
+export const ROAD_NAMES = ['J.P. Laurel Hwy', 'Ayala Hwy', 'STAR Tollway', 'STAR Tollway service road', 'C.M. Recto Ave', 'B. Morada Ave', 'Barangay road']

@@ -1,32 +1,52 @@
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import FloodMap from './components/FloodMap'
-import Features from './components/Features'
-import HowItWorks from './components/HowItWorks'
-import Reports from './components/Reports'
-import SubmitReport from './components/SubmitReport'
-import About from './components/About'
-import Footer from './components/Footer'
-import FloatingReportButton from './components/FloatingReportButton'
+import { HashRouter, Routes, Route } from 'react-router-dom'
+import { StoreProvider } from './context/StoreContext'
+import PublicLayout from './layouts/PublicLayout'
+import AdminLayout from './layouts/AdminLayout'
+import ProtectedRoute from './components/ProtectedRoute'
+import HomePage from './pages/HomePage'
+import MapPage from './pages/MapPage'
+import CommunityReportsPage from './pages/CommunityReportsPage'
+import SubmitReportPage from './pages/SubmitReportPage'
+import MyReportsPage from './pages/MyReportsPage'
+import AuthPage from './pages/AuthPage'
+import NotFound from './pages/NotFound'
+import PolicyPage from './pages/PolicyPage'
+import AdminOverview from './pages/admin/AdminOverview'
+import AdminReports from './pages/admin/AdminReports'
+import AdminAlerts from './pages/admin/AdminAlerts'
+import AdminClosures from './pages/admin/AdminClosures'
+import AdminUsers from './pages/admin/AdminUsers'
+import AdminSettings from './pages/admin/AdminSettings'
+import AdminNotifications from './pages/admin/AdminNotifications'
 
 export default function App() {
   return (
-    <>
-      <a href="#map" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
-        Skip to flood map
-      </a>
-      <Navbar />
-      <main>
-        <Hero />
-        <FloodMap />
-        <Features />
-        <HowItWorks />
-        <Reports />
-        <SubmitReport />
-        <About />
-      </main>
-      <Footer />
-      <FloatingReportButton />
-    </>
+    <StoreProvider>
+      <HashRouter>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="map" element={<MapPage />} />
+            <Route path="reports" element={<CommunityReportsPage />} />
+            <Route path="login" element={<AuthPage mode="login" />} />
+            <Route path="register" element={<AuthPage mode="register" />} />
+            <Route path="submit" element={<ProtectedRoute><SubmitReportPage /></ProtectedRoute>} />
+            <Route path="my-reports" element={<ProtectedRoute><MyReportsPage /></ProtectedRoute>} />
+            <Route path="privacy" element={<PolicyPage kind="privacy" />} />
+            <Route path="terms" element={<PolicyPage kind="terms" />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+          <Route path="admin" element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
+            <Route index element={<AdminOverview />} />
+            <Route path="reports" element={<AdminReports />} />
+            <Route path="alerts" element={<AdminAlerts />} />
+            <Route path="closures" element={<AdminClosures />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="settings" element={<AdminSettings />} />
+            <Route path="notifications" element={<AdminNotifications />} />
+          </Route>
+        </Routes>
+      </HashRouter>
+    </StoreProvider>
   )
 }
