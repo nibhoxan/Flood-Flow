@@ -1,0 +1,14 @@
+# Wasmer Edge package: serves the built site (the dist folder) with Wasmer's static web server.
+# Before your first deploy, replace YOUR-WASMER-USERNAME with your Wasmer username (here and in app.yaml).
+# Always run `npm run build` before `wasmer deploy`.
+
+[package]
+name = "YOUR-WASMER-USERNAME/flood-flow"
+version = "0.1.0"
+description = "Flood Flow: flood monitoring and community reporting for Lipa City"
+
+[dependencies]
+"wasmer/static-web-server" = "1"
+
+[fs]
+public = "dist"

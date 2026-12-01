@@ -1,0 +1,5 @@
+# Wasmer Edge app config. Replace YOUR-WASMER-USERNAME with your Wasmer username.
+# The app name becomes part of your web address, e.g. https://flood-flow-<something>.wasmer.app
+kind: wasmer.io/App.v0
+name: flood-flow
+package: YOUR-WASMER-USERNAME/flood-flow

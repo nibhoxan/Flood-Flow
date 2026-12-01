@@ -19,17 +19,19 @@ export default function AdminAlerts() {
     ...f, level, title: Object.values(ALERT_LEVELS).some((l) => l.label === f.title) || !f.title ? ALERT_LEVELS[level].label : f.title,
   }))
 
-  const onSubmit = (e) => {
+  const [busy, setBusy] = useState(false)
+  const onSubmit = async (e) => {
     e.preventDefault()
     if (!form.title.trim() || !form.place.trim() || !form.detail.trim()) return setMsg({ ok: false, text: 'Fill in the title, area and details.' })
     // Without a pin, place the marker at the named zone (or the city center).
     const zone = ZONES.find((z) => form.place.toLowerCase().includes(z.name.replace(' area', '').toLowerCase()))
     const pos = pin ?? (zone ? { x: zone.lx + 22, y: zone.ly - 16 } : { x: 300, y: 240 })
+    setBusy(true)
     try {
-      postAlert({ ...form, title: form.title.trim(), place: form.place.trim(), detail: form.detail.trim(), ...pos })
+      await postAlert({ ...form, title: form.title.trim(), place: form.place.trim(), detail: form.detail.trim(), ...pos })
       setForm(empty); setPin(null)
       setMsg({ ok: true, text: 'Alert posted. It is now on the public map and users have been notified.' })
-    } catch (err) { setMsg({ ok: false, text: err.message }) }
+    } catch (err) { setMsg({ ok: false, text: err.message }) } finally { setBusy(false) }
   }
 
   return (
@@ -59,7 +61,7 @@ export default function AdminAlerts() {
           <div className="mt-1.5"><MapPicker dark value={pin} onChange={setPin} alerts={alerts} /></div>
         </div>
         {msg && <p className={`flex items-start gap-2 rounded-xl p-3 text-sm ${msg.ok ? 'bg-emerald-400/10 text-emerald-300' : 'bg-red-500/10 text-red-300'}`}>{msg.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />}{msg.text}</p>}
-        <button type="submit" className="admin-btn w-full bg-teal-400 py-3 text-sm text-navy-950 hover:bg-teal-300"><Megaphone className="h-4 w-4" /> Post alert</button>
+        <button type="submit" disabled={busy} className="admin-btn w-full bg-teal-400 py-3 text-sm text-navy-950 hover:bg-teal-300"><Megaphone className="h-4 w-4" /> Post alert</button>
       </form>
 
       <section className="admin-panel overflow-hidden xl:col-span-3">

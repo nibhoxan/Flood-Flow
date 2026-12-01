@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams, Navigate } from 'react-router-dom'
-import { AlertCircle, Loader2, ShieldCheck, UserRound, Eye, EyeOff, Info } from 'lucide-react'
+import { AlertCircle, Loader2, ShieldCheck, UserRound, Eye, EyeOff, MailCheck } from 'lucide-react'
 import Logo from '../components/Logo'
 import { useStore } from '../context/StoreContext'
-import { DEMO_ACCOUNTS } from '../data/seed'
 
 const input = 'mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-3 text-base outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 sm:text-sm'
 
@@ -16,6 +15,7 @@ export default function AuthPage({ mode = 'login' }) {
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [confirmSent, setConfirmSent] = useState(false)
   const next = params.get('next')
 
   if (user && !busy) return <Navigate to={user.role === 'admin' ? '/admin' : next || '/'} replace />
@@ -34,6 +34,7 @@ export default function AuthPage({ mode = 'login' }) {
     setBusy(true)
     try {
       const u = isLogin ? await login(form.email, form.password) : await register(form)
+      if (u?.needsConfirmation) { setConfirmSent(true); setBusy(false); return }
       const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null
       navigate(u.role === 'admin' ? (safeNext?.startsWith('/admin') ? safeNext : '/admin') : safeNext || '/', { replace: true })
     } catch (err) {
@@ -68,6 +69,14 @@ export default function AuthPage({ mode = 'login' }) {
             </p>
             {next && <p className="mt-4 rounded-xl bg-teal-50 p-3 text-sm text-teal-800">Please {isLogin ? 'log in' : 'register'} to continue.</p>}
 
+            {confirmSent ? (
+              <div className="mt-6 rounded-2xl border border-teal-200 bg-teal-50 p-5 text-sm text-teal-900">
+                <MailCheck className="h-6 w-6 text-teal-600" />
+                <p className="mt-2 font-semibold">Check your email</p>
+                <p className="mt-1">We sent a confirmation link to <span className="font-semibold">{form.email}</span>. Open it to activate your account, then log in.</p>
+                <Link to="/login" className="mt-3 inline-block font-semibold text-teal-700 hover:underline">Go to log in</Link>
+              </div>
+            ) : (
             <form onSubmit={onSubmit} className="mt-6 grid gap-4" noValidate>
               {!isLogin && (
                 <label className="text-sm font-medium text-navy-900">Full name
@@ -95,21 +104,8 @@ export default function AuthPage({ mode = 'login' }) {
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />} {isLogin ? 'Log in' : 'Create account'}
               </button>
             </form>
-
-            {isLogin && (
-              <div className="mt-8 rounded-2xl border border-dashed border-slate-300 p-4">
-                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500"><Info className="h-3.5 w-3.5" /> Demo accounts</p>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {DEMO_ACCOUNTS.map((a) => (
-                    <button key={a.email} type="button" onClick={() => fillDemo(a)} className="rounded-xl border border-slate-200 p-3 text-left transition hover:border-teal-400 hover:bg-teal-50/40">
-                      <span className="block text-sm font-semibold text-navy-900">{a.role === 'admin' ? 'Admin (CDRRMO)' : 'Resident user'}</span>
-                      <span className="block truncate text-xs text-slate-500">{a.email}</span>
-                      <span className="block text-xs text-slate-500">Password: {a.password}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
             )}
+
           </div>
         </div>
       </div>

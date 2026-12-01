@@ -53,7 +53,7 @@ export default function CommunityReports({ limit, showFilters = true }) {
               <div className="relative aspect-[16/10] overflow-hidden bg-slate-200">
                 <ReportPhoto report={r} className="h-full w-full transition-transform duration-500 group-hover:scale-105" />
                 <div className="absolute left-3 top-3"><VerifiedBadge /></div>
-                {!r.photo && <span className="absolute bottom-3 right-3 rounded-md bg-black/40 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white backdrop-blur">Sample photo</span>}
+                {!r.photo && <span className="absolute bottom-3 right-3 rounded-md bg-black/40 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white backdrop-blur">No photo</span>}
               </div>
               <div className="p-5">
                 <h3 className="flex items-start gap-2 text-base font-semibold"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" /> {r.location}</h3>

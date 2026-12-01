@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-single
+.git
+.gitignore
+Dockerfile
+.dockerignore
+*.log
+# .env is needed: it holds the Supabase URL and public anon key used at build time.
+.DS_Store
